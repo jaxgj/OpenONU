@@ -1618,12 +1618,18 @@ void zte_omci_mib_reset(struct zte_pond_ctx *ctx)
 
 	/* ME 350 & ME 373: Huawei vendor singletons (runtime-only, omitted from MIB Upload) */
 	e = mib_instantiate(ctx, find_me_spec(350), 0U, false);
-	if (e)
+	if (e) {
 		set_u8(e, 2, ctx->cfg.huawei_ont_image_mode);
+		/* Huawei OLTs (GD Mobile, MA5800-class) poll attr 10 (mask 0x0200) */
+		set_u16(e, 10, (uint16_t)ctx->cfg.huawei_ont_image_mode);
+	}
 
 	e = mib_instantiate(ctx, find_me_spec(373), 0U, false);
-	if (e)
+	if (e) {
 		set_u16(e, 14, ctx->cfg.huawei_ext_ont2_ability);
+		/* Same OLTs poll attr 3 (mask 0x0004) for the extended ability */
+		set_u16(e, 3, ctx->cfg.huawei_ext_ont2_ability);
+	}
 
 	/* ME 65529 & ME 65530: CTC Extended ONU Info & LOID Auth */
 	e = mib_instantiate(ctx, find_me_spec(65529), 0U, false);
@@ -1685,11 +1691,15 @@ void zte_omci_refresh_identity(struct zte_pond_ctx *ctx)
 	}
 
 	e = mib_find(ctx, 350, 0U);
-	if (e)
+	if (e) {
 		set_u8(e, 2, ctx->cfg.huawei_ont_image_mode);
+		set_u16(e, 10, (uint16_t)ctx->cfg.huawei_ont_image_mode);
+	}
 	e = mib_find(ctx, 373, 0U);
-	if (e)
+	if (e) {
 		set_u16(e, 14, ctx->cfg.huawei_ext_ont2_ability);
+		set_u16(e, 3, ctx->cfg.huawei_ext_ont2_ability);
+	}
 
 	e = mib_find(ctx, 65529, 0U);
 	if (e)
